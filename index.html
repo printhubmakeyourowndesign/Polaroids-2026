@@ -79,7 +79,6 @@
       z-index: 20; box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
     }
     .status-text { font-size: 13px; font-weight: 600; }
-    /* Modal for Cropper */
     .modal {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
       z-index: 50; align-items: center; justify-content: center; padding: 14px;
@@ -147,49 +146,270 @@
 </div>
 
 <script>
-  // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW
-  const APPS_SCRIPT_URL = https://script.google.com/macros/s/AKfycbzHUlYR9LVuwAarQcIdDcChp6xWD4umWbhSFGktOiqVfBIY6ZUmTt5buBOylcwWwrJByg/exec;
-nTT;/ easnRoptUaos yeTS
-o, p
-cn lttl r=; srd.mds
-sT elu;unnt{sie= e= sc 
- scrpi+ od ntlev'ivsN=al ir=  csni} =xcirll$
- {o   s$c}=i+> <>bhp
-<  p  "
- c"n- x"  adep(a lape"&} ="s}ohve   srd  <cot" bc"o$po <ocl)c;"ou
- /v
- } 
-.C; 
-ext ld d
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzHUlYR9LVuwAarQcIdDcChp6xWD4umWbhSFGktOiqVfBIY6ZUmTt5buBOylcwWwrJByg/exec';
+  const TOTAL_SLOTS = 36;
 
-cgnbd)ent' n)seyeee ier l= nes hl _Sslo= I
-ix _)eca rlaR(
-oudiCrU8
-odx=a otr o  t  gu
-n);
-niRe nm= ste) l)ee .AR) 
-tuerg  wes  st= ) g   cwwiii; nRiw;  0 w,  ft R
-  =tat   )
- { =rt y / }onuaea  .6 0 cne= ~ i
-tvgx) .es 0.ne ntig9;  .s n gCie sxgooin   ino.ei nyil icc=g
- th  {  ai]u cawaaas[totldepwtrd8 r;  nk  oar [rls] lsnc  es
-npMe alde tdgEltcrg sso mne'asa
-rpr epg R5 Moa:}}cad c t;
-io{ .t'oda.'' roropnc(ip|llu vCad,h};ti]p=saip2 oa;
-el
- te500 o3  fun4(  so_0  s  sns= bpi rMl   35 ca4_ra/ti=/  o  b  t /m et + s nk ttr/itme  k(=eene sserla ad_ niA ctvot
-.yf .R,W_ et  x
- ox s i cg r;
-trwra   iedl  oe1 .h e 
- t=d (ipt
-taIep .a i+SWo
- /ipcrboe itiptr)  i=9  .'cGa
-  .ic lid'; nY+Sp cb ) i(o,  ep    paa'ip ) nt fts
-eeme{ ci m l(m .s    nnosuO)cecetIt..ooctnol
-tsteId.r
-nllil.pt (|e lPeu aN' e} l=0   Pu ep'  n  l!Yo$ pCnua?e   deenmn.bbtCn a e; 
- h=tte
-ond Dwis- .n d  . a(IL e'
- n/d iW h t:p} r(r,es 
- ( dte!en4s e tH; n.n'Se; tc) (illc ntda; nls ent&i } S
-pbd>
+  const slots = Array.from({ length: TOTAL_SLOTS }, () => ({
+    orig: null,
+    cropped: null,
+    caption: ''
+  }));
+
+  let activeSlot = null;
+  let cropper = null;
+
+  const slotsGrid = document.getElementById('slotsGrid');
+  const countText = document.getElementById('countText');
+
+  function renderSlots() {
+    slotsGrid.innerHTML = '';
+    let filled = 0;
+
+    slots.forEach((slot, i) => {
+      if (slot.cropped) filled++;
+      const div = document.createElement('div');
+      div.className = 'polaroid-slot';
+      div.innerHTML = `
+        <span class="slot-num">#${i + 1}</span>
+        <div class="photo-box" onclick="triggerSlotClick(${i})">
+          ${slot.cropped
+            ? `<img src="${slot.cropped}" alt="Polaroid ${i + 1}" />`
+            : `<span>Tap to<br/>add photo</span>`}
+        </div>
+        <input
+          type="text"
+          class="caption-input"
+          maxlength="32"
+          placeholder="1-line caption (optional)"
+          value="${slot.caption.replace(/"/g, '&quot;')}"
+          oninput="slots[${i}].caption = this.value"
+        />
+        ${slot.cropped ? `
+          <div class="slot-actions">
+            <button onclick="openCropModal(${i})">Crop</button>
+            <button onclick="clearSlot(${i})" style="color:#e11d48;">Remove</button>
+          </div>
+        ` : ''}
+      `;
+      slotsGrid.appendChild(div);
+    });
+
+    countText.textContent = `${filled} / 36 photos added`;
+  }
+
+  document.getElementById('bulkUpload').addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
+
+    let slotIdx = 0;
+    for (const file of files) {
+      while (slotIdx < TOTAL_SLOTS && slots[slotIdx].cropped !== null) slotIdx++;
+      if (slotIdx >= TOTAL_SLOTS) break;
+
+      const dataUrl = await readFileAsDataURL(file);
+      const autoCropped = await autoCenterCrop(dataUrl, 58 / 72);
+      slots[slotIdx].orig = dataUrl;
+      slots[slotIdx].cropped = autoCropped;
+      slotIdx++;
+    }
+    e.target.value = '';
+    renderSlots();
+  });
+
+  function readFileAsDataURL(file) {
+    return new Promise((res) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result);
+      r.readAsDataURL(file);
+    });
+  }
+
+  function autoCenterCrop(src, targetRatio) {
+    return new Promise((res) => {
+      const img = new Image();
+      img.onload = () => {
+        const iw = img.width, ih = img.height;
+        const imgRatio = iw / ih;
+        let sx = 0, sy = 0, sw = iw, sh = ih;
+        if (imgRatio > targetRatio) {
+          sw = ih * targetRatio;
+          sx = (iw - sw) / 2;
+        } else {
+          sh = iw / targetRatio;
+          sy = (ih - sh) / 2;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = 685;
+        canvas.height = 850;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+        res(canvas.toDataURL('image/jpeg', 0.92));
+      };
+      img.src = src;
+    });
+  }
+
+  function triggerSlotClick(index) {
+    if (slots[index].orig) {
+      openCropModal(index);
+    } else {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      input.onchange = async (e) => {
+        if (!e.target.files[0]) return;
+        const dataUrl = await readFileAsDataURL(e.target.files[0]);
+        slots[index].orig = dataUrl;
+        slots[index].cropped = await autoCenterCrop(dataUrl, 58 / 72);
+        renderSlots();
+      };
+      input.click();
+    }
+  }
+
+  function clearSlot(index) {
+    slots[index].orig = null;
+    slots[index].cropped = null;
+    slots[index].caption = '';
+    renderSlots();
+  }
+
+  function openCropModal(index) {
+    activeSlot = index;
+    const imgEl = document.getElementById('cropImage');
+    imgEl.src = slots[index].orig;
+    document.getElementById('cropModal').classList.add('active');
+    if (cropper) cropper.destroy();
+    cropper = new Cropper(imgEl, {
+      aspectRatio: 58 / 72,
+      viewMode: 1,
+      autoCropArea: 1
+    });
+  }
+
+  function rotateCrop(deg) {
+    if (cropper) cropper.rotate(deg);
+  }
+
+  function closeCropModal() {
+    document.getElementById('cropModal').classList.remove('active');
+    if (cropper) { cropper.destroy(); cropper = null; }
+  }
+
+  function saveCrop() {
+    if (!cropper || activeSlot === null) return;
+    const canvas = cropper.getCroppedCanvas({ width: 685, height: 850 });
+    slots[activeSlot].cropped = canvas.toDataURL('image/jpeg', 0.92);
+    closeCropModal();
+    renderSlots();
+  }
+
+  async function generateA4Sheets() {
+    const sheets = [];
+    const A4_W = 2480, A4_H = 3508;
+    const margin = 70;
+    const gap = 36;
+    const cardW = Math.floor((A4_W - margin * 2 - gap * 2) / 3);
+    const cardH = Math.floor((A4_H - margin * 2 - gap * 2) / 3);
+    const borderSide = 35;
+    const photoW = cardW - borderSide * 2;
+    const photoH = 850;
+
+    for (let s = 0; s < 4; s++) {
+      const start = s * 9;
+      const chunk = slots.slice(start, start + 9);
+      if (chunk.every(item => !item.cropped)) continue;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = A4_W;
+      canvas.height = A4_H;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, A4_W, A4_H);
+
+      for (let idx = 0; idx < 9; idx++) {
+        const col = idx % 3;
+        const row = Math.floor(idx / 3);
+        const x = margin + col * (cardW + gap);
+        const y = margin + row * (cardH + gap);
+
+        ctx.strokeStyle = '#d1d5db';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, cardW, cardH);
+
+        const item = chunk[idx];
+        if (!item || !item.cropped) continue;
+
+        const img = await loadImage(item.cropped);
+        ctx.drawImage(img, x + borderSide, y + borderSide, photoW, photoH);
+
+        if (item.caption && item.caption.trim()) {
+          ctx.fillStyle = '#1f2937';
+          ctx.font = 'italic 36px Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const textY = y + borderSide + photoH + (cardH - borderSide - photoH) / 2;
+          ctx.fillText(item.caption.trim(), x + cardW / 2, textY, photoW);
+        }
+      }
+
+      sheets.push(canvas.toDataURL('image/jpeg', 0.92));
+    }
+    return sheets;
+  }
+
+  function loadImage(src) {
+    return new Promise((res) => {
+      const img = new Image();
+      img.onload = () => res(img);
+      img.src = src;
+    });
+  }
+
+  async function submitOrder() {
+    const name = document.getElementById('custName').value.trim();
+    const phone = document.getElementById('custPhone').value.trim();
+    const address = document.getElementById('custAddress').value.trim();
+    const filled = slots.filter(s => s.cropped).length;
+
+    if (!name || !phone) {
+      alert('Please enter your Name and WhatsApp Number.');
+      return;
+    }
+    if (filled === 0) {
+      alert('Please upload at least 1 photo.');
+      return;
+    }
+    if (filled < 36 && !confirm(`You uploaded ${filled} of 36 photos. Continue and submit anyway?`)) {
+      return;
+    }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Preparing A4 Sheets...';
+
+    try {
+      const sheets = await generateA4Sheets();
+      const orderId = 'PH' + Date.now().toString().slice(-6);
+      btn.textContent = 'Uploading to Print Hub...';
+
+      await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ orderId, name, phone, address, sheets })
+      });
+
+      alert(`Order ${orderId} submitted successfully! ${sheets.length} A4 print sheets have been sent to Print Hub.`);
+      btn.textContent = 'Submitted ✓';
+    } catch (err) {
+      alert('Upload failed. Please check your internet connection and try again.');
+      btn.disabled = false;
+      btn.textContent = 'Confirm & Submit';
+    }
+  }
+
+  renderSlots();
+</script>
+</body>
+</html>
