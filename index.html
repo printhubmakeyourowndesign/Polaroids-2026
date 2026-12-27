@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Print Hub - 36 Polaroids @ ₹99</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+  <style>
+    :root {
+      --primary: #e11d48;
+      --dark: #111827;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--dark); padding-bottom: 90px; }
+    header {
+      background: var(--dark); color: #fff; padding: 14px 16px; text-align: center;
+      position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    header h1 { margin: 0; font-size: 18px; }
+    header p { margin: 4px 0 0; font-size: 12px; color: #d1d5db; }
+    .container { max-width: 960px; margin: 14px auto; padding: 0 12px; }
+    .card {
+      background: var(--card); border-radius: 12px; padding: 14px;
+      margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    input[type="text"], input[type="tel"], textarea {
+      width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;
+    }
+    .upload-box {
+      border: 2px dashed #9ca3af; border-radius: 12px; padding: 18px; text-align: center;
+      background: #fafafa; cursor: pointer;
+    }
+    .upload-box input { display: none; }
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 10px 16px;
+      border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .btn-secondary { background: #374151; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    }
+    @media (max-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    .polaroid-slot {
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 4px;
+      padding: 6px 6px 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+      display: flex; flex-direction: column; position: relative;
+    }
+    .slot-num {
+      position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.65);
+      color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 4px; z-index: 2;
+    }
+    .photo-box {
+      width: 100%; aspect-ratio: 58 / 72; background: #e5e7eb; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      color: #6b7280; font-size: 12px; text-align: center;
+    }
+    .photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .caption-input {
+      margin-top: 6px; border: 1px dashed #d1d5db; border-radius: 4px;
+      padding: 4px 6px; font-size: 12px; text-align: center; width: 100%;
+    }
+    .slot-actions {
+      display: flex; gap: 4px; margin-top: 6px;
+    }
+    .slot-actions button {
+      flex: 1; padding: 4px; font-size: 11px; border: none; border-radius: 4px;
+      cursor: pointer; background: #f3f4f6; color: #111827;
+    }
+    .sticky-footer {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid #e5e7eb; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      z-index: 20; box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+    }
+    .status-text { font-size: 13px; font-weight: 600; }
+    /* Modal for Cropper */
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+      z-index: 50; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal.active { display: flex; }
+    .modal-content {
+      background: #fff; border-radius: 12px; padding: 14px; width: 100%; max-width: 480px;
+    }
+    .crop-container { width: 100%; max-height: 60vh; overflow: hidden; margin-bottom: 10px; }
+    .crop-container img { max-width: 100%; display: block; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Print Hub — 36 Polaroids @ ₹99</h1>
+  <p>Upload up to 36 photos • Crop & add 1-line caption • Auto-arranged in 4 A4 Sheets</p>
+</header>
+
+<div class="container">
+  <div class="card">
+    <h3 style="margin:0 0 10px;font-size:15px;">1. Customer Details</h3>
+    <div class="form-grid">
+      <input type="text" id="custName" placeholder="Your Name *" required />
+      <input type="tel" id="custPhone" placeholder="WhatsApp Number *" required />
+    </div>
+    <textarea id="custAddress" rows="2" placeholder="Delivery Address / Note (optional)" style="margin-top:10px;"></textarea>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 10px;font-size:15px;">2. Select Photos (Up to 36)</h3>
+    <label class="upload-box" style="display:block;">
+      <strong>Tap here to upload multiple photos at once</strong><br/>
+      <span style="font-size:12px;color:#6b7280;">You can add more later until all 36 slots are filled</span>
+      <input type="file" id="bulkUpload" accept="image/*" multiple />
+    </label>
+  </div>
+
+  <div class="grid" id="slotsGrid"></div>
+</div>
+
+<div class="sticky-footer">
+  <div>
+    <div class="status-text" id="countText">0 / 36 photos added</div>
+    <div style="font-size:11px;color:#6b7280;">4 A4 sheets (9 Polaroids per sheet)</div>
+  </div>
+  <button class="btn" id="submitBtn" onclick="submitOrder()">Confirm & Submit</button>
+</div>
+
+<!-- Crop Modal -->
+<div class="modal" id="cropModal">
+  <div class="modal-content">
+    <h3 style="margin:0 0 8px;font-size:15px;">Adjust & Crop Photo</h3>
+    <div class="crop-container">
+      <img id="cropImage" src="" alt="Crop preview" />
+    </div>
+    <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;">
+      <button class="btn btn-secondary" onclick="rotateCrop(-90)">Rotate</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-secondary" onclick="closeCropModal()">Cancel</button>
+        <button class="btn" onclick="saveCrop()">Save Crop</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW
+  const APPS_SCRIPT_URL = https://script.google.com/macros/s/AKfycbzHUlYR9LVuwAarQcIdDcChp6xWD4umWbhSFGktOiqVfBIY6ZUmTt5buBOylcwWwrJByg/exec;
+nTT;/ easnRoptUaos yeTS
+o, p
+cn lttl r=; srd.mds
+sT elu;unnt{sie= e= sc 
+ scrpi+ od ntlev'ivsN=al ir=  csni} =xcirll$
+ {o   s$c}=i+> <>bhp
+<  p  "
+ c"n- x"  adep(a lape"&} ="s}ohve   srd  <cot" bc"o$po <ocl)c;"ou
+ /v
+ } 
+.C; 
+ext ld d
+
+cgnbd)ent' n)seyeee ier l= nes hl _Sslo= I
+ix _)eca rlaR(
+oudiCrU8
+odx=a otr o  t  gu
+n);
+niRe nm= ste) l)ee .AR) 
+tuerg  wes  st= ) g   cwwiii; nRiw;  0 w,  ft R
+  =tat   )
+ { =rt y / }onuaea  .6 0 cne= ~ i
+tvgx) .es 0.ne ntig9;  .s n gCie sxgooin   ino.ei nyil icc=g
+ th  {  ai]u cawaaas[totldepwtrd8 r;  nk  oar [rls] lsnc  es
+npMe alde tdgEltcrg sso mne'asa
+rpr epg R5 Moa:}}cad c t;
+io{ .t'oda.'' roropnc(ip|llu vCad,h};ti]p=saip2 oa;
+el
+ te500 o3  fun4(  so_0  s  sns= bpi rMl   35 ca4_ra/ti=/  o  b  t /m et + s nk ttr/itme  k(=eene sserla ad_ niA ctvot
+.yf .R,W_ et  x
+ ox s i cg r;
+trwra   iedl  oe1 .h e 
+ t=d (ipt
+taIep .a i+SWo
+ /ipcrboe itiptr)  i=9  .'cGa
+  .ic lid'; nY+Sp cb ) i(o,  ep    paa'ip ) nt fts
+eeme{ ci m l(m .s    nnosuO)cecetIt..ooctnol
+tsteId.r
+nllil.pt (|e lPeu aN' e} l=0   Pu ep'  n  l!Yo$ pCnua?e   deenmn.bbtCn a e; 
+ h=tte
+ond Dwis- .n d  . a(IL e'
+ n/d iW h t:p} r(r,es 
+ ( dte!en4s e tH; n.n'Se; tc) (illc ntda; nls ent&i } S
+pbd>
