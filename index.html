@@ -9,12 +9,13 @@
   <style>
     :root {
       --primary: #e11d48;
+      --whatsapp: #25d366;
       --dark: #111827;
       --bg: #f3f4f6;
       --card: #ffffff;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--dark); padding-bottom: 90px; }
+    body { margin: 0; background: var(--bg); color: var(--dark); padding-bottom: 92px; }
     header {
       background: var(--dark); color: #fff; padding: 14px 16px; text-align: center;
       position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
@@ -26,21 +27,42 @@
       background: var(--card); border-radius: 12px; padding: 14px;
       margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.08);
     }
+    .step-bar {
+      display: flex; gap: 8px; margin-bottom: 12px;
+    }
+    .step-pill {
+      flex: 1; text-align: center; padding: 8px 10px; border-radius: 8px;
+      font-size: 12px; font-weight: 700; background: #e5e7eb; color: #4b5563;
+    }
+    .step-pill.active {
+      background: var(--dark); color: #fff;
+    }
+    .step-pill.done {
+      background: #dcfce7; color: #166534;
+    }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    label.field-label {
+      display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 4px;
+    }
     input[type="text"], input[type="tel"], textarea {
       width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;
     }
     .upload-box {
       border: 2px dashed #9ca3af; border-radius: 12px; padding: 18px; text-align: center;
-      background: #fafafa; cursor: pointer;
+      background: #fafafa; cursor: pointer; display: block;
     }
     .upload-box input { display: none; }
     .btn {
       background: var(--primary); color: #fff; border: none; padding: 10px 16px;
       border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
     }
     .btn-secondary { background: #374151; }
+    .btn-whatsapp {
+      background: var(--whatsapp); color: #fff; width: 100%; padding: 12px 16px;
+      font-size: 15px; border-radius: 10px; margin-top: 12px;
+    }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
@@ -76,7 +98,7 @@
       position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
       border-top: 1px solid #e5e7eb; padding: 12px 16px;
       display: flex; align-items: center; justify-content: space-between;
-      z-index: 20; box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+      gap: 10px; z-index: 20; box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
     }
     .status-text { font-size: 13px; font-weight: 600; }
     .modal {
@@ -85,10 +107,22 @@
     }
     .modal.active { display: flex; }
     .modal-content {
-      background: #fff; border-radius: 12px; padding: 14px; width: 100%; max-width: 480px;
+      background: #fff; border-radius: 12px; padding: 18px; width: 100%; max-width: 480px;
     }
     .crop-container { width: 100%; max-height: 60vh; overflow: hidden; margin-bottom: 10px; }
     .crop-container img { max-width: 100%; display: block; }
+    .progress-track {
+      width: 100%; height: 10px; background: #e5e7eb; border-radius: 999px;
+      overflow: hidden; margin: 12px 0 8px;
+    }
+    .progress-fill {
+      height: 100%; width: 0%; background: var(--primary); transition: width 0.2s ease;
+    }
+    .order-badge {
+      background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534;
+      padding: 12px; border-radius: 10px; text-align: center; margin: 10px 0;
+    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -99,33 +133,76 @@
 </header>
 
 <div class="container">
-  <div class="card">
-    <h3 style="margin:0 0 10px;font-size:15px;">1. Customer Details</h3>
-    <div class="form-grid">
-      <input type="text" id="custName" placeholder="Your Name *" required />
-      <input type="tel" id="custPhone" placeholder="WhatsApp Number *" required />
+  <div class="step-bar">
+    <div id="pillStep1" class="step-pill active">1. Upload Photos</div>
+    <div id="pillStep2" class="step-pill">2. Delivery Details</div>
+  </div>
+
+  <!-- STEP 1: PHOTOS -->
+  <div id="step1Section">
+    <div class="card">
+      <h3 style="margin:0 0 10px;font-size:15px;">Select Photos (Up to 36)</h3>
+      <label class="upload-box">
+        <strong>Tap here to upload multiple photos at once</strong><br/>
+        <span style="font-size:12px;color:#6b7280;">You can add more later until all 36 slots are filled</span>
+        <input type="file" id="bulkUpload" accept="image/*" multiple />
+      </label>
     </div>
-    <textarea id="custAddress" rows="2" placeholder="Delivery Address / Note (optional)" style="margin-top:10px;"></textarea>
+
+    <div class="grid" id="slotsGrid"></div>
   </div>
 
-  <div class="card">
-    <h3 style="margin:0 0 10px;font-size:15px;">2. Select Photos (Up to 36)</h3>
-    <label class="upload-box" style="display:block;">
-      <strong>Tap here to upload multiple photos at once</strong><br/>
-      <span style="font-size:12px;color:#6b7280;">You can add more later until all 36 slots are filled</span>
-      <input type="file" id="bulkUpload" accept="image/*" multiple />
-    </label>
+  <!-- STEP 2: CUSTOMER DETAILS -->
+  <div id="step2Section" class="hidden">
+    <div class="card">
+      <h3 style="margin:0 0 12px;font-size:16px;">Enter Delivery Details</h3>
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="custName">Full Name *</label>
+          <input type="text" id="custName" placeholder="Enter your name" required />
+        </div>
+        <div>
+          <label class="field-label" for="custPhone">Mobile / WhatsApp Number *</label>
+          <input type="tel" id="custPhone" placeholder="10-digit mobile number" maxlength="10" required />
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <label class="field-label" for="custAddress">Full Address *</label>
+        <textarea id="custAddress" rows="3" placeholder="House/Door No, Street, Area, Landmark, City" required></textarea>
+      </div>
+      <div style="margin-top:10px; max-width:220px;">
+        <label class="field-label" for="custPincode">Pincode *</label>
+        <input type="tel" id="custPincode" placeholder="6-digit pincode" maxlength="6" required />
+      </div>
+      <div id="step2Summary" style="margin-top:14px; font-size:13px; color:#374151; background:#f9fafb; padding:10px; border-radius:8px; border:1px solid #e5e7eb;"></div>
+    </div>
   </div>
-
-  <div class="grid" id="slotsGrid"></div>
 </div>
 
-<div class="sticky-footer">
+<!-- Sticky Footer for Step 1 -->
+<div class="sticky-footer" id="footerStep1">
   <div>
     <div class="status-text" id="countText">0 / 36 photos added</div>
     <div style="font-size:11px;color:#6b7280;">4 A4 sheets (9 Polaroids per sheet)</div>
   </div>
+  <button class="btn" id="nextBtn" onclick="goToStep2()">Next: Enter Details →</button>
+</div>
+
+<!-- Sticky Footer for Step 2 -->
+<div class="sticky-footer hidden" id="footerStep2">
+  <button class="btn btn-secondary" id="backBtn" onclick="goToStep1()">← Back</button>
   <button class="btn" id="submitBtn" onclick="submitOrder()">Confirm & Submit</button>
+</div>
+
+<!-- Live Photo Processing / Upload Status Modal -->
+<div class="modal" id="progressModal">
+  <div class="modal-content" style="text-align:center;">
+    <h3 id="progressTitle" style="margin:0 0 6px;font-size:16px;">Processing Photos...</h3>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div id="progressText" style="font-size:13px;color:#4b5563;">Please wait, do not close this page.</div>
+  </div>
 </div>
 
 <!-- Crop Modal -->
@@ -145,8 +222,33 @@
   </div>
 </div>
 
+<!-- Success & WhatsApp Confirmation Modal -->
+<div class="modal" id="successModal">
+  <div class="modal-content" style="text-align:center;">
+    <h2 style="margin:0 0 6px;font-size:20px;color:#166534;">Order Uploaded!</h2>
+    <p style="margin:0 0 10px;font-size:13px;color:#4b5563;">
+      Your print-ready A4 sheets have been sent to Print Hub.
+    </p>
+    <div class="order-badge">
+      <div style="font-size:12px;">Your Order ID</div>
+      <div id="modalOrderId" style="font-size:24px;font-weight:800;letter-spacing:1px;">PH000000</div>
+      <div id="modalOrderSummary" style="font-size:12px;margin-top:4px;"></div>
+    </div>
+    <p style="margin:8px 0 4px;font-size:13px;color:#111827;">
+      Tap below to send your Order ID to Print Hub on WhatsApp to confirm printing:
+    </p>
+    <a id="whatsappBtn" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener">
+      Send Order ID on WhatsApp
+    </a>
+    <button class="btn btn-secondary" style="width:100%;margin-top:8px;" onclick="closeSuccessModal()">
+      Close
+    </button>
+  </div>
+</div>
+
 <script>
   const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzHUlYR9LVuwAarQcIdDcChp6xWD4umWbhSFGktOiqVfBIY6ZUmTt5buBOylcwWwrJByg/exec';
+  const PRINTHUB_WHATSAPP_NUMBER = '919014700637';
   const TOTAL_SLOTS = 36;
 
   const slots = Array.from({ length: TOTAL_SLOTS }, () => ({
@@ -160,6 +262,54 @@
 
   const slotsGrid = document.getElementById('slotsGrid');
   const countText = document.getElementById('countText');
+
+  function showProgress(title, text, percent) {
+    document.getElementById('progressTitle').textContent = title;
+    document.getElementById('progressText').textContent = text;
+    document.getElementById('progressFill').style.width = `${percent}%`;
+    document.getElementById('progressModal').classList.add('active');
+  }
+
+  function hideProgress() {
+    document.getElementById('progressModal').classList.remove('active');
+  }
+
+  function goToStep2() {
+    const filled = slots.filter(s => s.cropped).length;
+    if (filled === 0) {
+      alert('Please upload at least 1 photo first.');
+      return;
+    }
+    if (filled < 36 && !confirm(`You uploaded ${filled} of 36 photos. Continue to delivery details anyway?`)) {
+      return;
+    }
+
+    const sheetsCount = Math.ceil(filled / 9);
+    document.getElementById('step2Summary').innerHTML =
+      `<strong>Order Summary:</strong> ${filled} / 36 Polaroids added (${sheetsCount} A4 sheet${sheetsCount > 1 ? 's' : ''})`;
+
+    document.getElementById('step1Section').classList.add('hidden');
+    document.getElementById('footerStep1').classList.add('hidden');
+    document.getElementById('step2Section').classList.remove('hidden');
+    document.getElementById('footerStep2').classList.remove('hidden');
+
+    document.getElementById('pillStep1').classList.remove('active');
+    document.getElementById('pillStep1').classList.add('done');
+    document.getElementById('pillStep2').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goToStep1() {
+    document.getElementById('step2Section').classList.add('hidden');
+    document.getElementById('footerStep2').classList.add('hidden');
+    document.getElementById('step1Section').classList.remove('hidden');
+    document.getElementById('footerStep1').classList.remove('hidden');
+
+    document.getElementById('pillStep2').classList.remove('active');
+    document.getElementById('pillStep1').classList.remove('done');
+    document.getElementById('pillStep1').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   function renderSlots() {
     slotsGrid.innerHTML = '';
@@ -201,19 +351,34 @@
     const files = Array.from(e.target.files);
     if (!files.length) return;
 
+    const emptySlots = slots.filter(s => !s.cropped).length;
+    const toProcess = files.slice(0, emptySlots);
+    if (!toProcess.length) {
+      alert('All 36 slots are already filled. Remove a photo to add a new one.');
+      e.target.value = '';
+      return;
+    }
+
+    showProgress('Uploading Photos...', `Loading 1 of ${toProcess.length} photos...`, 5);
+
     let slotIdx = 0;
-    for (const file of files) {
+    for (let i = 0; i < toProcess.length; i++) {
       while (slotIdx < TOTAL_SLOTS && slots[slotIdx].cropped !== null) slotIdx++;
       if (slotIdx >= TOTAL_SLOTS) break;
 
-      const dataUrl = await readFileAsDataURL(file);
+      const pct = Math.round(((i + 1) / toProcess.length) * 100);
+      showProgress('Uploading Photos...', `Processing photo ${i + 1} of ${toProcess.length}...`, pct);
+
+      const dataUrl = await readFileAsDataURL(toProcess[i]);
       const autoCropped = await autoCenterCrop(dataUrl, 58 / 72);
       slots[slotIdx].orig = dataUrl;
       slots[slotIdx].cropped = autoCropped;
       slotIdx++;
     }
+
     e.target.value = '';
     renderSlots();
+    hideProgress();
   });
 
   function readFileAsDataURL(file) {
@@ -258,10 +423,12 @@
       input.accept = 'image/*';
       input.onchange = async (e) => {
         if (!e.target.files[0]) return;
+        showProgress('Loading Photo...', `Adding photo to slot #${index + 1}...`, 50);
         const dataUrl = await readFileAsDataURL(e.target.files[0]);
         slots[index].orig = dataUrl;
         slots[index].cropped = await autoCenterCrop(dataUrl, 58 / 72);
         renderSlots();
+        hideProgress();
       };
       input.click();
     }
@@ -304,6 +471,10 @@
     renderSlots();
   }
 
+  function closeSuccessModal() {
+    document.getElementById('successModal').classList.remove('active');
+  }
+
   async function generateA4Sheets() {
     const sheets = [];
     const A4_W = 2480, A4_H = 3508;
@@ -319,6 +490,8 @@
       const start = s * 9;
       const chunk = slots.slice(start, start + 9);
       if (chunk.every(item => !item.cropped)) continue;
+
+      showProgress('Preparing Print Sheets...', `Arranging A4 Sheet ${s + 1} of 4...`, 20 + s * 15);
 
       const canvas = document.createElement('canvas');
       canvas.width = A4_W;
@@ -370,41 +543,58 @@
     const name = document.getElementById('custName').value.trim();
     const phone = document.getElementById('custPhone').value.trim();
     const address = document.getElementById('custAddress').value.trim();
+    const pincode = document.getElementById('custPincode').value.trim();
     const filled = slots.filter(s => s.cropped).length;
 
-    if (!name || !phone) {
-      alert('Please enter your Name and WhatsApp Number.');
-      return;
-    }
-    if (filled === 0) {
-      alert('Please upload at least 1 photo.');
-      return;
-    }
-    if (filled < 36 && !confirm(`You uploaded ${filled} of 36 photos. Continue and submit anyway?`)) {
+    if (!name || !phone || !address || !pincode) {
+      alert('Please fill in Name, Mobile Number, Address, and Pincode.');
       return;
     }
 
+    const fullAddress = `${address} - Pincode: ${pincode}`;
     const btn = document.getElementById('submitBtn');
+    const backBtn = document.getElementById('backBtn');
     btn.disabled = true;
-    btn.textContent = 'Preparing A4 Sheets...';
+    backBtn.disabled = true;
 
     try {
       const sheets = await generateA4Sheets();
       const orderId = 'PH' + Date.now().toString().slice(-6);
-      btn.textContent = 'Uploading to Print Hub...';
+      showProgress('Uploading Order...', `Sending ${sheets.length} A4 print sheets to Print Hub...`, 85);
 
       await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({ orderId, name, phone, address, sheets })
+        body: JSON.stringify({ orderId, name, phone, address: fullAddress, sheets })
       });
 
-      alert(`Order ${orderId} submitted successfully! ${sheets.length} A4 print sheets have been sent to Print Hub.`);
-      btn.textContent = 'Submitted ✓';
+      showProgress('Complete!', 'Order submitted successfully.', 100);
+      setTimeout(() => {
+        hideProgress();
+        const msgLines = [
+          `Hi Print Hub! I just submitted my 36 Polaroids order.`,
+          `Order ID: ${orderId}`,
+          `Name: ${name}`,
+          `Mobile: ${phone}`,
+          `Address: ${address}`,
+          `Pincode: ${pincode}`,
+          `Photos: ${filled} (${sheets.length} A4 sheets)`
+        ];
+
+        const waUrl = `https://wa.me/${PRINTHUB_WHATSAPP_NUMBER}?text=${encodeURIComponent(msgLines.join('\n'))}`;
+
+        document.getElementById('modalOrderId').textContent = orderId;
+        document.getElementById('modalOrderSummary').textContent = `${filled} photos • ${sheets.length} A4 sheets`;
+        document.getElementById('whatsappBtn').href = waUrl;
+        document.getElementById('successModal').classList.add('active');
+        btn.textContent = 'Submitted ✓';
+      }, 400);
     } catch (err) {
+      hideProgress();
       alert('Upload failed. Please check your internet connection and try again.');
       btn.disabled = false;
+      backBtn.disabled = false;
       btn.textContent = 'Confirm & Submit';
     }
   }
