@@ -1,15 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MGDB6NVD"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Print Hub - 36 Polaroids @ ₹99</title>
+  <title>Print Hub - Polaroids (36 / 72 / 108+)</title>
+  <!-- Google Tag / Analytics -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MGDB6NVD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
   <style>
@@ -21,7 +22,7 @@
       --card: #ffffff;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--dark); padding-bottom: 92px; }
+    body { margin: 0; background: var(--bg); color: var(--dark); padding-bottom: 96px; }
     header {
       background: var(--dark); color: #fff; padding: 14px 16px; text-align: center;
       position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
@@ -44,19 +45,13 @@
       background: var(--card); border-radius: 12px; padding: 14px;
       margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.08);
     }
-    .step-bar {
-      display: flex; gap: 8px; margin-bottom: 12px;
-    }
+    .step-bar { display: flex; gap: 8px; margin-bottom: 12px; }
     .step-pill {
       flex: 1; text-align: center; padding: 8px 10px; border-radius: 8px;
       font-size: 12px; font-weight: 700; background: #e5e7eb; color: #4b5563;
     }
-    .step-pill.active {
-      background: var(--dark); color: #fff;
-    }
-    .step-pill.done {
-      background: #dcfce7; color: #166534;
-    }
+    .step-pill.active { background: var(--dark); color: #fff; }
+    .step-pill.done { background: #dcfce7; color: #166534; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
     label.field-label {
@@ -76,11 +71,26 @@
       text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
     }
     .btn-secondary { background: #374151; }
+    .btn-outline {
+      background: #fff; color: var(--primary); border: 2px dashed var(--primary);
+      width: 100%; padding: 14px 16px; font-size: 15px; border-radius: 12px;
+      font-weight: 700; margin-bottom: 14px;
+    }
+    .btn-outline:hover { background: #fff1f2; }
     .btn-whatsapp {
       background: var(--whatsapp); color: #fff; width: 100%; padding: 12px 16px;
       font-size: 15px; border-radius: 10px; margin-top: 12px;
     }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .set-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 18px 0 10px; padding: 8px 12px;
+      background: #e5e7eb; border-radius: 8px; font-size: 13px; font-weight: 700;
+    }
+    .set-header .remove-set-btn {
+      background: #fee2e2; color: #b91c1c; border: none; padding: 5px 10px;
+      border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
     .grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
     }
@@ -104,9 +114,7 @@
       margin-top: 6px; border: 1px dashed #d1d5db; border-radius: 4px;
       padding: 4px 6px; font-size: 12px; text-align: center; width: 100%;
     }
-    .slot-actions {
-      display: flex; gap: 4px; margin-top: 6px;
-    }
+    .slot-actions { display: flex; gap: 4px; margin-top: 6px; }
     .slot-actions button {
       flex: 1; padding: 4px; font-size: 11px; border: none; border-radius: 4px;
       cursor: pointer; background: #f3f4f6; color: #111827;
@@ -122,7 +130,7 @@
       display: flex; align-items: center; justify-content: space-between;
       gap: 10px; z-index: 20; box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
     }
-    .status-text { font-size: 13px; font-weight: 600; }
+    .status-text { font-size: 13px; font-weight: 700; }
     .modal {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
       z-index: 50; align-items: center; justify-content: center; padding: 14px;
@@ -150,13 +158,14 @@
 <body>
 
 <header>
-  <h1>Print Hub — 36 Polaroids</h1>
+  <h1>Print Hub — Polaroids</h1>
   <div class="price-banner">
-    <span class="old-price">₹199</span>
-    <span class="new-price">₹99</span>
+    <span class="old-price" id="headerOldPrice">₹199</span>
+    <span class="new-price" id="headerNewPrice">₹99</span>
     <span class="off-badge">50% OFF</span>
+    <span id="headerPackLabel" style="font-size:11px;color:#e5e7eb;">(1 Set • 36 Photos)</span>
   </div>
-  <p>Upload up to 36 photos • Crop & add 1-line caption • Ready to print</p>
+  <p>Minimum 36 photos (mandatory) • Add +36 more anytime • Ready to print</p>
 </header>
 
 <div class="container">
@@ -168,15 +177,21 @@
   <!-- STEP 1: PHOTOS -->
   <div id="step1Section">
     <div class="card">
-      <h3 style="margin:0 0 10px;font-size:15px;">Select Photos (Up to 36)</h3>
+      <h3 style="margin:0 0 10px;font-size:15px;" id="uploadTitle">Select Photos (36 Mandatory)</h3>
       <label class="upload-box">
         <strong>Tap here to upload multiple photos at once</strong><br/>
-        <span style="font-size:12px;color:#6b7280;">You can add more later until all 36 slots are filled</span>
+        <span style="font-size:12px;color:#6b7280;" id="uploadHint">Fill all 36 slots to continue, or add another 36 below</span>
         <input type="file" id="bulkUpload" accept="image/*" multiple />
       </label>
     </div>
 
-    <div class="grid" id="slotsGrid"></div>
+    <!-- All 36-photo sets render here -->
+    <div id="setsContainer"></div>
+
+    <!-- Add More 36 Photos Button -->
+    <button type="button" class="btn btn-outline" onclick="addAnotherSet()">
+      + Add More Photos (Add Another 36 Slots • +₹99)
+    </button>
   </div>
 
   <!-- STEP 2: CUSTOMER DETAILS -->
@@ -215,8 +230,8 @@
 <div class="sticky-footer" id="footerStep1">
   <div>
     <div class="status-text" id="countText">0 / 36 photos added</div>
-    <div style="font-size:11px;color:#6b7280;">
-      <span style="text-decoration:line-through;">₹199</span> <strong style="color:#e11d48;">₹99</strong> (50% OFF)
+    <div style="font-size:11px;color:#6b7280;" id="footerPriceText">
+      <span style="text-decoration:line-through;">₹199</span> <strong style="color:#e11d48;">₹99</strong> (50% OFF • 1 Set)
     </div>
   </div>
   <button class="btn" id="nextBtn" onclick="goToStep2()">Next: Enter Details →</button>
@@ -286,19 +301,34 @@
 <script>
   const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzHUlYR9LVuwAarQcIdDcChp6xWD4umWbhSFGktOiqVfBIY6ZUmTt5buBOylcwWwrJByg/exec';
   const PRINTHUB_WHATSAPP_NUMBER = '919014700637';
-  const TOTAL_SLOTS = 36;
+  const SET_SIZE = 36;
+  const SET_ACTUAL_PRICE = 199;
+  const SET_OFFER_PRICE = 99;
 
-  const slots = Array.from({ length: TOTAL_SLOTS }, () => ({
-    orig: null,
-    cropped: null,
-    caption: ''
-  }));
+  // Dynamic array of slots (starts with 36, grows by +36 each time user clicks "Add More")
+  let totalSets = 1;
+  const slots = [];
+  function appendEmptySlots(count) {
+    for (let i = 0; i < count; i++) {
+      slots.push({ orig: null, cropped: null, caption: '' });
+    }
+  }
+  appendEmptySlots(SET_SIZE);
 
   let activeSlot = null;
   let cropper = null;
 
-  const slotsGrid = document.getElementById('slotsGrid');
+  const setsContainer = document.getElementById('setsContainer');
   const countText = document.getElementById('countText');
+
+  function getPricing() {
+    return {
+      totalSlots: slots.length,
+      filled: slots.filter(s => s.cropped).length,
+      oldTotal: totalSets * SET_ACTUAL_PRICE,
+      newTotal: totalSets * SET_OFFER_PRICE
+    };
+  }
 
   function showProgress(title, text, percent) {
     document.getElementById('progressTitle').textContent = title;
@@ -311,18 +341,40 @@
     document.getElementById('progressModal').classList.remove('active');
   }
 
-  function goToStep2() {
-    const filled = slots.filter(s => s.cropped).length;
-    if (filled === 0) {
-      alert('Please upload at least 1 photo first.');
+  function addAnotherSet() {
+    totalSets++;
+    appendEmptySlots(SET_SIZE);
+    renderSlots();
+    // Smooth scroll to the newly added set header
+    const newHeader = document.getElementById(`setHeader${totalSets}`);
+    if (newHeader) newHeader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function removeSet(setIndex) {
+    if (totalSets <= 1) return;
+    const start = setIndex * SET_SIZE;
+    const chunk = slots.slice(start, start + SET_SIZE);
+    const hasPhotos = chunk.some(s => s.cropped);
+    if (hasPhotos && !confirm(`Set ${setIndex + 1} already has photos. Remove this entire 36-photo set?`)) {
       return;
     }
-    if (filled < 36 && !confirm(`You uploaded ${filled} of 36 photos. Continue to delivery details anyway?`)) {
+    slots.splice(start, SET_SIZE);
+    totalSets--;
+    renderSlots();
+  }
+
+  function goToStep2() {
+    const { totalSlots, filled, oldTotal, newTotal } = getPricing();
+
+    // Enforce mandatory 36 per set
+    if (filled < totalSlots) {
+      const remaining = totalSlots - filled;
+      alert(`Please upload all ${totalSlots} photos before continuing (${remaining} slot${remaining > 1 ? 's' : ''} remaining). If you don't need an extra set, tap "Remove Set".`);
       return;
     }
 
     document.getElementById('step2Summary').innerHTML =
-      `<strong>Order Summary:</strong> ${filled} / 36 Polaroids • Price: <span style="text-decoration:line-through;color:#6b7280;">₹199</span> <strong style="color:#e11d48;">₹99</strong> (50% OFF)`;
+      `<strong>Order Summary:</strong> ${filled} Polaroids (${totalSets} Set${totalSets > 1 ? 's' : ''}) • Price: <span style="text-decoration:line-through;color:#6b7280;">₹${oldTotal}</span> <strong style="color:#e11d48;">₹${newTotal}</strong> (50% OFF)`;
 
     document.getElementById('step1Section').classList.add('hidden');
     document.getElementById('footerStep1').classList.add('hidden');
@@ -348,39 +400,65 @@
   }
 
   function renderSlots() {
-    slotsGrid.innerHTML = '';
-    let filled = 0;
+    setsContainer.innerHTML = '';
 
-    slots.forEach((slot, i) => {
-      if (slot.cropped) filled++;
-      const div = document.createElement('div');
-      div.className = 'polaroid-slot';
-      div.innerHTML = `
-        <span class="slot-num">#${i + 1}</span>
-        <div class="photo-box" onclick="triggerSlotClick(${i})">
-          ${slot.cropped
-            ? `<img src="${slot.cropped}" alt="Polaroid ${i + 1}" />`
-            : `<span>Tap to<br/>add photo</span>`}
-        </div>
-        <input
-          type="text"
-          class="caption-input"
-          maxlength="32"
-          placeholder="1-line caption (optional)"
-          value="${slot.caption.replace(/"/g, '&quot;')}"
-          oninput="slots[${i}].caption = this.value"
-        />
-        ${slot.cropped ? `
-          <div class="slot-actions">
-            <button onclick="openCropModal(${i})">Crop</button>
-            <button onclick="clearSlot(${i})" style="color:#e11d48;">Remove</button>
-          </div>
-        ` : ''}
+    for (let s = 0; s < totalSets; s++) {
+      const start = s * SET_SIZE;
+      const setFilled = slots.slice(start, start + SET_SIZE).filter(x => x.cropped).length;
+
+      const header = document.createElement('div');
+      header.className = 'set-header';
+      header.id = `setHeader${s + 1}`;
+      header.innerHTML = `
+        <span>Set ${s + 1} (${setFilled} / ${SET_SIZE} photos)</span>
+        ${totalSets > 1 ? `<button type="button" class="remove-set-btn" onclick="removeSet(${s})">Remove Set</button>` : `<span style="font-size:11px;color:#4b5563;">Mandatory Pack</span>`}
       `;
-      slotsGrid.appendChild(div);
-    });
+      setsContainer.appendChild(header);
 
-    countText.textContent = `${filled} / 36 photos added`;
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+
+      for (let j = 0; j < SET_SIZE; j++) {
+        const i = start + j;
+        const slot = slots[i];
+        const div = document.createElement('div');
+        div.className = 'polaroid-slot';
+        div.innerHTML = `
+          <span class="slot-num">#${i + 1}</span>
+          <div class="photo-box" onclick="triggerSlotClick(${i})">
+            ${slot.cropped
+              ? `<img src="${slot.cropped}" alt="Polaroid ${i + 1}" />`
+              : `<span>Tap to<br/>add photo</span>`}
+          </div>
+          <input
+            type="text"
+            class="caption-input"
+            maxlength="32"
+            placeholder="1-line caption (optional)"
+            value="${slot.caption.replace(/"/g, '&quot;')}"
+            oninput="slots[${i}].caption = this.value"
+          />
+          ${slot.cropped ? `
+            <div class="slot-actions">
+              <button type="button" onclick="openCropModal(${i})">Crop</button>
+              <button type="button" onclick="clearSlot(${i})" style="color:#e11d48;">Remove</button>
+            </div>
+          ` : ''}
+        `;
+        grid.appendChild(div);
+      }
+
+      setsContainer.appendChild(grid);
+    }
+
+    const { totalSlots, filled, oldTotal, newTotal } = getPricing();
+    countText.textContent = `${filled} / ${totalSlots} photos added`;
+    document.getElementById('uploadTitle').textContent = `Select Photos (${totalSlots} Mandatory • ${totalSets} Set${totalSets > 1 ? 's' : ''})`;
+    document.getElementById('headerOldPrice').textContent = `₹${oldTotal}`;
+    document.getElementById('headerNewPrice').textContent = `₹${newTotal}`;
+    document.getElementById('headerPackLabel').textContent = `(${totalSets} Set${totalSets > 1 ? 's' : ''} • ${totalSlots} Photos)`;
+    document.getElementById('footerPriceText').innerHTML =
+      `<span style="text-decoration:line-through;">₹${oldTotal}</span> <strong style="color:#e11d48;">₹${newTotal}</strong> (50% OFF • ${totalSets} Set${totalSets > 1 ? 's' : ''})`;
   }
 
   document.getElementById('bulkUpload').addEventListener('change', async (e) => {
@@ -388,19 +466,23 @@
     if (!files.length) return;
 
     const emptySlots = slots.filter(s => !s.cropped).length;
-    const toProcess = files.slice(0, emptySlots);
-    if (!toProcess.length) {
-      alert('All 36 slots are already filled. Remove a photo to add a new one.');
+    if (emptySlots === 0) {
+      alert(`All ${slots.length} slots are already filled. Tap "+ Add More Photos (36)" below to add another pack!`);
       e.target.value = '';
       return;
+    }
+
+    const toProcess = files.slice(0, emptySlots);
+    if (files.length > emptySlots) {
+      alert(`Only ${emptySlots} empty slot(s) left. Uploading the first ${emptySlots} photos—tap "+ Add More Photos" to add another 36 slots.`);
     }
 
     showProgress('Uploading Photos...', `Loading 1 of ${toProcess.length} photos...`, 5);
 
     let slotIdx = 0;
     for (let i = 0; i < toProcess.length; i++) {
-      while (slotIdx < TOTAL_SLOTS && slots[slotIdx].cropped !== null) slotIdx++;
-      if (slotIdx >= TOTAL_SLOTS) break;
+      while (slotIdx < slots.length && slots[slotIdx].cropped !== null) slotIdx++;
+      if (slotIdx >= slots.length) break;
 
       const pct = Math.round(((i + 1) / toProcess.length) * 100);
       showProgress('Uploading Photos...', `Processing photo ${i + 1} of ${toProcess.length}...`, pct);
@@ -521,13 +603,15 @@
     const borderSide = 35;
     const photoW = cardW - borderSide * 2;
     const photoH = 850;
+    const totalSheets = Math.ceil(slots.length / 9);
 
-    for (let s = 0; s < 4; s++) {
+    for (let s = 0; s < totalSheets; s++) {
       const start = s * 9;
       const chunk = slots.slice(start, start + 9);
       if (chunk.every(item => !item.cropped)) continue;
 
-      showProgress('Preparing Your Polaroids...', `Finalizing set ${s + 1}...`, 20 + s * 15);
+      const pct = 15 + Math.round(((s + 1) / totalSheets) * 65);
+      showProgress('Preparing Your Polaroids...', `Generating print sheet ${s + 1} of ${totalSheets}...`, pct);
 
       const canvas = document.createElement('canvas');
       canvas.width = A4_W;
@@ -580,14 +664,14 @@
     const phone = document.getElementById('custPhone').value.trim();
     const address = document.getElementById('custAddress').value.trim();
     const pincode = document.getElementById('custPincode').value.trim();
-    const filled = slots.filter(s => s.cropped).length;
+    const { filled, oldTotal, newTotal } = getPricing();
 
     if (!name || !phone || !address || !pincode) {
       alert('Please fill in Name, Mobile Number, Address, and Pincode.');
       return;
     }
 
-    const fullAddress = `${address} - Pincode: ${pincode}`;
+    const fullAddress = `${filled} Polaroids (${totalSets} Set${totalSets > 1 ? 's' : ''} • ₹${newTotal}) | ${address} - Pincode: ${pincode}`;
     const btn = document.getElementById('submitBtn');
     const backBtn = document.getElementById('backBtn');
     btn.disabled = true;
@@ -596,7 +680,7 @@
     try {
       const sheets = await generatePrintBatches();
       const orderId = 'PH' + Date.now().toString().slice(-6);
-      showProgress('Uploading Order...', `Sending your ${filled} Polaroids to Print Hub...`, 85);
+      showProgress('Uploading Order...', `Sending your ${filled} Polaroids (${sheets.length} sheets) to Print Hub...`, 88);
 
       await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
@@ -609,9 +693,9 @@
       setTimeout(() => {
         hideProgress();
         const msgLines = [
-          `Hi Print Hub! I just submitted my 36 Polaroids order.`,
+          `Hi Print Hub! I just submitted my ${filled} Polaroids order (${totalSets} Set${totalSets > 1 ? 's' : ''}).`,
           `Order ID: ${orderId}`,
-          `Price: ₹99 (50% OFF from ₹199)`,
+          `Price: ₹${newTotal} (50% OFF from ₹${oldTotal})`,
           `Name: ${name}`,
           `Mobile: ${phone}`,
           `Address: ${address}`,
@@ -622,7 +706,7 @@
         const waUrl = `https://wa.me/${PRINTHUB_WHATSAPP_NUMBER}?text=${encodeURIComponent(msgLines.join('\n'))}`;
 
         document.getElementById('modalOrderId').textContent = orderId;
-        document.getElementById('modalOrderSummary').textContent = `${filled} Polaroids • ₹99 (50% OFF)`;
+        document.getElementById('modalOrderSummary').textContent = `${filled} Polaroids (${totalSets} Set${totalSets > 1 ? 's' : ''}) • ₹${newTotal} (50% OFF)`;
         document.getElementById('whatsappBtn').href = waUrl;
         document.getElementById('successModal').classList.add('active');
         btn.textContent = 'Submitted ✓';
